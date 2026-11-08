@@ -1,10 +1,23 @@
 # Leaflet.GeoSearch
 
+[![CI](https://github.com/smeijer/leaflet-geosearch/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/smeijer/leaflet-geosearch/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/leaflet-geosearch?style=flat-square)](https://www.npmjs.com/package/leaflet-geosearch)
+[![npm downloads](https://img.shields.io/npm/dm/leaflet-geosearch?style=flat-square)](https://npm-stat.com/charts.html?package=leaflet-geosearch)
+[![jsDelivr](https://img.shields.io/jsdelivr/npm/hm/leaflet-geosearch?style=flat-square)](https://www.jsdelivr.com/package/npm/leaflet-geosearch)
+[![Types](https://img.shields.io/npm/types/leaflet-geosearch?style=flat-square)](https://www.npmjs.com/package/leaflet-geosearch)
+[![API reference](https://img.shields.io/badge/jsDocs.io-API%20reference-blue?style=flat-square)](https://www.jsdocs.io/package/leaflet-geosearch)
+[![Leaflet 1.6+ and 2](https://img.shields.io/badge/Leaflet-1.6%2B%20%7C%202-199900?style=flat-square)](https://leaflet-geosearch.meijer.works/usage#leaflet-2)
+[![License](https://img.shields.io/npm/l/leaflet-geosearch?style=flat-square)](./LICENSE)
+[![Socket](https://socket.dev/api/badge/npm/package/leaflet-geosearch)](https://socket.dev/npm/package/leaflet-geosearch)
+[![semantic-release](https://img.shields.io/badge/semantic--release-e10079?style=flat-square&logo=semantic-release)](https://github.com/semantic-release/semantic-release)
+
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
-[![All Contributors](https://img.shields.io/badge/all_contributors-64-orange.svg?style=flat-square)](#contributors-)
+[![All Contributors](https://img.shields.io/badge/all_contributors-67-orange.svg?style=flat-square)](#contributors-)
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 
 **Demo and Docs: [leaflet-geosearch](https://leaflet-geosearch.meijer.works)**
+
+**News and plans: [#455](https://github.com/smeijer/leaflet-geosearch/issues/455)**, new releases, bigger changes and what's coming next.
 
 ![animation of geosearch](./website/docs/public/img/geosearch.gif)
 
@@ -12,17 +25,16 @@
 
 **more docs @** [leaflet-geosearch / installation](https://leaflet-geosearch.meijer.works/#installation)
 
-with npm:
-
 ```bash
-npm install --save leaflet-geosearch
-```
-
-or yarn:
-
-```bash
+npm install leaflet-geosearch
+# or
 yarn add leaflet-geosearch
+pnpm add leaflet-geosearch
+bun add leaflet-geosearch
+deno add npm:leaflet-geosearch
 ```
+
+Or load it from a CDN like [unpkg](https://unpkg.com/leaflet-geosearch/) or [jsDelivr](https://www.jsdelivr.com/package/npm/leaflet-geosearch), see [Using a CDN](https://leaflet-geosearch.meijer.works/#using-a-cdn).
 
 ## Browser support / Polyfills
 
@@ -65,6 +77,7 @@ The control comes with a number of default providers:
 - [Here]
 - [LocationIQ]
 - [OpenCage]
+- [OpenGeocoding]
 - [OpenStreetMap]
 - [PdokNl]
 - [Pelias]
@@ -163,7 +176,7 @@ use your debugger)
 # Providers
 
 When `OpenStreetMap` does not match your needs; you can also choose to use the
-`Bing`, `Esri`, `Geocode Earth`, `Google`, `Here`, `LocationIQ`, `OpenCage`, `Pelias` or `Photon` providers. Most of those providers do however require API
+`Bing`, `Esri`, `Geocode Earth`, `Google`, `Here`, `LocationIQ`, `OpenCage`, `OpenGeocoding`, `Pelias` or `Photon` providers. Most of those providers do however require API
 keys. See the documentation pages on the relevant organisations on how to obtain
 these keys.
 
@@ -521,6 +534,7 @@ npm run test:e2e
 [here]: https://leaflet-geosearch.meijer.works/providers/here
 [locationiq]: https://leaflet-geosearch.meijer.works/providers/locationiq
 [opencage]: https://leaflet-geosearch.meijer.works/providers/opencage
+[opengeocoding]: https://leaflet-geosearch.meijer.works/providers/opengeocoding
 [openstreetmap]: https://leaflet-geosearch.meijer.works/providers/openstreetmap
 [pdoknl]: https://leaflet-geosearch.meijer.works/providers/pdoknl
 [pelias]: https://leaflet-geosearch.meijer.works/providers/pelias
@@ -594,7 +608,7 @@ Thanks goes to these wonderful people ([emoji key](https://allcontributors.org/d
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/AntoineAA"><img src="https://avatars.githubusercontent.com/u/5539332?v=4?s=100" width="100px;" alt="AntoineAA"/><br /><sub><b>AntoineAA</b></sub></a><br /><a href="https://github.com/smeijer/leaflet-geosearch/commits?author=AntoineAA" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/HolyMarcell"><img src="https://avatars.githubusercontent.com/u/2223520?v=4?s=100" width="100px;" alt="HolyMarcell"/><br /><sub><b>HolyMarcell</b></sub></a><br /><a href="https://github.com/smeijer/leaflet-geosearch/commits?author=HolyMarcell" title="Documentation">📖</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/grigorpavlov"><img src="https://avatars.githubusercontent.com/u/21351616?v=4?s=100" width="100px;" alt="Grigor Pavlov"/><br /><sub><b>Grigor Pavlov</b></sub></a><br /><a href="https://github.com/smeijer/leaflet-geosearch/commits?author=grigorpavlov" title="Code">💻</a></td>
-      <td align="center" valign="top" width="14.28%"><a href="https://geocode.earth"><img src="https://avatars.githubusercontent.com/u/738069?v=4?s=100" width="100px;" alt="Peter Johnson"/><br /><sub><b>Peter Johnson</b></sub></a><br /><a href="https://github.com/smeijer/leaflet-geosearch/commits?author=missinglink" title="Code">💻</a> <a href="https://github.com/smeijer/leaflet-geosearch/commits?author=missinglink" title="Tests">⚠️</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://geocode.earth"><img src="https://avatars.githubusercontent.com/u/738069?v=4?s=100" width="100px;" alt="Peter Johnson"/><br /><sub><b>Peter Johnson</b></sub></a><br /><a href="https://github.com/smeijer/leaflet-geosearch/commits?author=missinglink" title="Code">💻</a> <a href="https://github.com/smeijer/leaflet-geosearch/commits?author=missinglink" title="Tests">⚠️</a> <a href="https://github.com/smeijer/leaflet-geosearch/commits?author=missinglink" title="Documentation">📖</a></td>
       <td align="center" valign="top" width="14.28%"><a href="http://about.me/arnaudferrand"><img src="https://avatars.githubusercontent.com/u/1741320?v=4?s=100" width="100px;" alt="Arnaud Ferrand"/><br /><sub><b>Arnaud Ferrand</b></sub></a><br /><a href="https://github.com/smeijer/leaflet-geosearch/commits?author=tsamaya" title="Documentation">📖</a> <a href="https://github.com/smeijer/leaflet-geosearch/commits?author=tsamaya" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/kstratis"><img src="https://avatars.githubusercontent.com/u/1859806?v=4?s=100" width="100px;" alt="Konstantinos Stratis"/><br /><sub><b>Konstantinos Stratis</b></sub></a><br /><a href="https://github.com/smeijer/leaflet-geosearch/commits?author=kstratis" title="Code">💻</a> <a href="https://github.com/smeijer/leaflet-geosearch/commits?author=kstratis" title="Tests">⚠️</a> <a href="https://github.com/smeijer/leaflet-geosearch/commits?author=kstratis" title="Documentation">📖</a></td>
     </tr>
@@ -618,6 +632,9 @@ Thanks goes to these wonderful people ([emoji key](https://allcontributors.org/d
     </tr>
     <tr>
       <td align="center" valign="top" width="14.28%"><a href="http://jeremy.ng"><img src="https://avatars.githubusercontent.com/u/43259194?v=4?s=100" width="100px;" alt="Jeremy Nguyen"/><br /><sub><b>Jeremy Nguyen</b></sub></a><br /><a href="https://github.com/smeijer/leaflet-geosearch/commits?author=jeremy-code" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/Mokto"><img src="https://avatars.githubusercontent.com/u/5103928?v=4?s=100" width="100px;" alt="Théo Mathieu"/><br /><sub><b>Théo Mathieu</b></sub></a><br /><a href="https://github.com/smeijer/leaflet-geosearch/commits?author=Mokto" title="Code">💻</a> <a href="https://github.com/smeijer/leaflet-geosearch/commits?author=Mokto" title="Documentation">📖</a> <a href="https://github.com/smeijer/leaflet-geosearch/commits?author=Mokto" title="Tests">⚠️</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/frees0l0"><img src="https://avatars.githubusercontent.com/u/69469354?v=4?s=100" width="100px;" alt="frees0l0"/><br /><sub><b>frees0l0</b></sub></a><br /><a href="https://github.com/smeijer/leaflet-geosearch/commits?author=frees0l0" title="Code">💻</a> <a href="https://github.com/smeijer/leaflet-geosearch/commits?author=frees0l0" title="Documentation">📖</a> <a href="https://github.com/smeijer/leaflet-geosearch/commits?author=frees0l0" title="Tests">⚠️</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/CarolineVantim"><img src="https://avatars.githubusercontent.com/u/82098788?v=4?s=100" width="100px;" alt="Caroline Batista Vantim"/><br /><sub><b>Caroline Batista Vantim</b></sub></a><br /><a href="https://github.com/smeijer/leaflet-geosearch/commits?author=CarolineVantim" title="Code">💻</a> <a href="https://github.com/smeijer/leaflet-geosearch/commits?author=CarolineVantim" title="Documentation">📖</a> <a href="https://github.com/smeijer/leaflet-geosearch/commits?author=CarolineVantim" title="Tests">⚠️</a></td>
     </tr>
   </tbody>
 </table>
