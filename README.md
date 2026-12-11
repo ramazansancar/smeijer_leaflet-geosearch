@@ -9,9 +9,11 @@
 [![Leaflet 1.6+ and 2](https://img.shields.io/badge/Leaflet-1.6%2B%20%7C%202-199900?style=flat-square)](https://leaflet-geosearch.meijer.works/usage#leaflet-2)
 [![License](https://img.shields.io/npm/l/leaflet-geosearch?style=flat-square)](./LICENSE)
 [![Socket](https://socket.dev/api/badge/npm/package/leaflet-geosearch)](https://socket.dev/npm/package/leaflet-geosearch)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16940/badge)](https://www.bestpractices.dev/projects/16940)
 [![semantic-release](https://img.shields.io/badge/semantic--release-e10079?style=flat-square&logo=semantic-release)](https://github.com/semantic-release/semantic-release)
 
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
+
 [![All Contributors](https://img.shields.io/badge/all_contributors-67-orange.svg?style=flat-square)](#contributors-)
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 
@@ -54,6 +56,8 @@ This library is written with the latest technologies in mind. Thereby it is requ
 - failed searches fire `geosearch/error` on the map instead of an unhandled promise rejection.
 - the Google provider uses `@googlemaps/js-api-loader` 2. `url`, `nonce`, `retries` and `id` are ignored.
 - the Esri provider asks for up to 5 locations instead of 1.
+
+Coming from 2.x or 3.x, go through the [2.x to 3.0](https://leaflet-geosearch.meijer.works/upgrading/v3) and [3.x to 4.0](https://leaflet-geosearch.meijer.works/upgrading/v4) notes first.
 
 # About
 
@@ -215,8 +219,8 @@ map.addControl(searchControl);
 
 ## Leaflet 2
 
-The control works with Leaflet 1.6 and up, and with the Leaflet 2 alpha. The
-tests also run against Leaflet's main branch, which drops `Class.extend`,
+The control works with Leaflet 1.6 and up, and with the Leaflet 2 alpha and beta.
+The tests also run against Leaflet's main branch, which drops `Class.extend`,
 `initialize` and `L.Icon.Default`. The control is an ES class with a
 constructor and uses the default icon of `Marker`, so it works with both.
 
@@ -318,6 +322,12 @@ new GeoSearchControl({
 }).addTo(map);
 ```
 
+The public Nominatim server (the default of `OpenStreetMapProvider`) doesn't
+allow search as you type. With `autoComplete` on, the control logs a warning
+for it in the console, once per page. Use `autoComplete: false`, your own
+Nominatim server, or a provider made for it like `PhotonProvider`. See
+[the usage policy](https://leaflet-geosearch.meijer.works/providers/openstreetmap#usage-policy).
+
 **Show result**
 
 There are a number of options to adjust the way results are visualized.
@@ -331,8 +341,8 @@ new GeoSearchControl({
     // optional: L.MarkerOptions - without icon, Leaflet's default icon is used
     draggable: false,
   },
-  popupFormat: ({ query, result }) => result.label, // optional: function    - default returns result label,
-  resultFormat: ({ result }) => result.label, // optional: function    - default returns result label
+  popupFormat: ({ query, result }) => escapeHtml(result.label), // optional: function    - default returns the escaped label
+  resultFormat: ({ result }) => escapeHtml(result.label), // optional: function    - default returns the escaped label
   maxMarkers: 1, // optional: number      - default 1
   retainZoomLevel: false, // optional: true|false  - default false
   zoomToBounds: true, // optional: true|false  - default true
@@ -365,7 +375,7 @@ open a popup with the location text.
 
 `resultFormat` is callback function for modifying the search result texts (e. g. in order to hide address components or change its ordering).
 
-Both return html. The default ones escape the label, since it comes from the provider. If you build your own html, escape the parts that come from the result, e.g. with the `escapeHtml` helper of your framework. `notFoundMessage` and `searchIcon` are html too: only pass markup you wrote yourself, never text from users. See [Security](https://leaflet-geosearch.meijer.works/leaflet-control#security) in the docs.
+Both return html. The default ones escape the label, since it comes from the provider. If you build your own html, escape the parts that come from the result with `escapeHtml`, which the package exports (`import { escapeHtml } from 'leaflet-geosearch'`). `notFoundMessage` and `searchIcon` are html too: only pass markup you wrote yourself, never text from users. See [Security](https://leaflet-geosearch.meijer.works/leaflet-control#security) in the docs.
 
 `maxMarker` determines how many last results are kept in memory. Default 1, but
 perhaps you want to show the last `x` results when searching for new queries as
@@ -514,12 +524,14 @@ npm install --prefix website
 npm run docs:dev    # builds the package and starts the docs site
 ```
 
-The end-to-end tests run the built bundles in a browser with Playwright:
+The end-to-end tests run the built bundles in Chromium, Firefox and WebKit with Playwright, each with every Leaflet version: the dev dependencies `leaflet` and `leaflet-2` (Leaflet 1 and 2), and the versions in `e2e/vendor`. CI uses the same Leaflet versions as the unit tests: 1.6.0, 1.7.1, 1.8.0, 1.9.0, 1.9.4, 2.0.0-alpha.1, the 2.0 beta and Leaflet's main branch. CI also runs them with the browsers of older Playwright versions, picked where support ends for an OS or a device: Chrome 102 to 139, the Firefox ESR releases 115, 128 and 140, and Safari 15.4 to 26.0. The list is in the e2e job of `.github/workflows/ci.yml`.
 
 ```bash
-npx playwright install chromium   # once
+npx playwright install chromium firefox webkit   # once
 npm run build
+node scripts/e2e-leaflet.mjs 1.6.0 2.0.0-alpha.1 main   # optional, more Leaflet versions
 npm run test:e2e
+npm run test:e2e -- --project=chromium-leaflet   # one browser and version
 ```
 
 [leaflet]: http://leafletjs.com
@@ -539,6 +551,10 @@ npm run test:e2e
 [pdoknl]: https://leaflet-geosearch.meijer.works/providers/pdoknl
 [pelias]: https://leaflet-geosearch.meijer.works/providers/pelias
 [photon]: https://leaflet-geosearch.meijer.works/providers/photon
+
+## Changelog
+
+The notes for every version are on [GitHub Releases](https://github.com/smeijer/leaflet-geosearch/releases): what changed, what to look out for when you update, and who did the work. Bigger changes and plans are in [#455](https://github.com/smeijer/leaflet-geosearch/issues/455).
 
 ## Contributors ✨
 

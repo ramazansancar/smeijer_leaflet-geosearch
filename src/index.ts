@@ -23,6 +23,10 @@ export { default as PhotonProvider } from './providers/photonProvider';
 
 export { default as JsonProvider } from './providers/provider';
 
+// for custom resultFormat and popupFormat: the parts that come from a
+// provider have to be escaped before they go into the html
+export { escapeHtml } from './domUtils';
+
 export type {
   SearchControlOptions,
   ProviderChoice,
@@ -30,3 +34,10 @@ export type {
   SearchControlLabels,
   SelectedProvider,
 } from './SearchControl';
+
+// raw results of the Esri operations, e.g. new EsriProvider<EsriCandidate>()
+export type {
+  EsriProviderOptions,
+  Candidate as EsriCandidate,
+  Suggestion as EsriSuggestion,
+} from './providers/esriProvider';

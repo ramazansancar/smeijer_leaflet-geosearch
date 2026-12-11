@@ -59,8 +59,8 @@ const defaultOptions: Omit<SearchControlProps, 'provider' | 'providers'> = {
   resultListPosition: 'below',
   theme: 'light',
   popupOptions: {},
-  // labels come from the provider (e.g. user edited OpenStreetMap data), so
-  // they are escaped before being used as html
+  // labels come from the provider, and the control can't know what it sends,
+  // so they are escaped before being used as html
   popupFormat: ({ result }) => escapeHtml(result.label),
   resultFormat: ({ result }) => escapeHtml(result.label),
   // no icon, so Marker uses Leaflet's default icon
@@ -134,6 +134,29 @@ function centerOf([[south, west], [north, east]]: BoundsTuple): PointTuple {
 
 function hasPosition(result?: SearchResult): result is SearchResult {
   return !!result && Number.isFinite(result.x) && Number.isFinite(result.y);
+}
+
+// the public Nominatim server doesn't allow search as you type (#430). The
+// warning shows once per page, it doesn't change what the control does
+const NOMINATIM = 'https://nominatim.openstreetmap.org/';
+let warnedNominatim = false;
+
+function warnNominatimAutoComplete(choices: ProviderChoice[]) {
+  const usesNominatim = choices.some(({ provider }) => {
+    const { searchUrl } = provider as { searchUrl?: unknown };
+    return typeof searchUrl === 'string' && searchUrl.indexOf(NOMINATIM) === 0;
+  });
+
+  if (usesNominatim && !warnedNominatim) {
+    warnedNominatim = true;
+    console.warn(
+      'leaflet-geosearch: the public Nominatim server does not allow search ' +
+        'as you type (https://operations.osmfoundation.org/policies/nominatim/). ' +
+        'Set autoComplete: false, or use PhotonProvider or your own Nominatim ' +
+        'server for autocomplete. See ' +
+        'https://leaflet-geosearch.meijer.works/providers/openstreetmap#usage-policy',
+    );
+  }
 }
 
 const UNINITIALIZED_ERR =
@@ -369,6 +392,8 @@ interface SearchControl {
   /** increments whenever pending autocomplete results become stale */
   searchId: number;
   abortController?: AbortController;
+  /** showResult is about to move the map, see addMarker */
+  movingMap?: boolean;
   /** recent results by query text, oldest first (see cacheSize) */
   cache?: Map<string, SearchResult[]>;
 
@@ -467,6 +492,9 @@ const Control: SearchControl = {
       label,
       provider,
     }));
+    if (this.options.autoComplete) {
+      warnNominatimAutoComplete(choices);
+    }
     this.sources = new WeakMap();
     this.selection =
       this.choices.length > 1 && this.options.allProvidersLabel !== false
@@ -1120,7 +1148,9 @@ const Control: SearchControl = {
         this.markers.removeLayer(markers[0]);
       }
 
+      this.movingMap = updateMap;
       const marker = this.addMarker(result, query);
+      this.movingMap = false;
 
       if (updateMap) {
         this.centerMap(result);
@@ -1167,7 +1197,9 @@ const Control: SearchControl = {
     const marker = new Marker([result.y, result.x], options);
 
     if (markerPopup) {
-      let popupLabel = result.label;
+      // the label comes from the provider, so it is html only when
+      // popupFormat makes it so
+      let popupLabel = escapeHtml(result.label);
       if (typeof popupFormat === 'function') {
         popupLabel = popupFormat({
           query,
@@ -1182,6 +1214,25 @@ const Control: SearchControl = {
     this.markers.addLayer(marker);
 
     if (markerPopup && showPopup) {
+      // an opening popup pans the map to fit in view (autoPan). Before the
+      // map moves to the result that pan works against the move: it jumps to
+      // a result off screen, and flyTo has nothing left to animate. So the
+      // popup waits until the map has arrived, then pans if it still has to
+      const popup = marker.getPopup();
+      if (this.movingMap && popup?.options.autoPan) {
+        popup.options.autoPan = false;
+        // not map.once: before Leaflet 1.9 it removes the listener after
+        // calling it, and the pan below fires moveend again inside it
+        const arrived = () => {
+          this.map.off('moveend', arrived);
+          popup.options.autoPan = true;
+          if (popup.isOpen()) {
+            popup.update();
+          }
+        };
+        this.map.on('moveend', arrived);
+      }
+
       marker.openPopup();
     }
 

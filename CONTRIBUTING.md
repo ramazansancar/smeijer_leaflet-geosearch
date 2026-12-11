@@ -17,22 +17,30 @@ npm run build       # the bundles in dist and the types
 
 A pre-commit hook (husky and lint-staged) type-checks, lints and formats the staged files. Please don't skip it.
 
+`tsc` is TypeScript 7 (the dev dependency `@typescript/native`). TypeScript 7 has no JavaScript API yet, so the `typescript` dev dependency is TypeScript 6 (`@typescript/typescript6`) for typescript-eslint. Both are set up as [the TypeScript team describes](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-6.0). When typescript-eslint supports TypeScript 7, the second one can go.
+
 ## Tests
 
 - unit tests live next to the code in `src/**/__tests__` and run with Vitest and happy-dom.
 - requests to providers are answered with recorded responses through MSW, nothing goes to the network. A request without a handler fails the test.
 - a fix comes with a test that fails without it. A new option comes with tests for the default and for the option.
-- the end-to-end tests in `e2e/` run the built bundles in a real browser with Playwright:
+- html from providers must never run: `src/__tests__/providerXss.spec.js` feeds the control and every provider html in many forms, and `security.spec.js` covers the rest. A change that puts provider data into the page, or a new provider, gets a case there.
+- `src/__tests__/properties.spec.js` has property-based tests with [fast-check](https://fast-check.dev). They run with `npm test` and check rules that must hold for any input, like HTML escaping and the query in provider URLs, with hundreds of generated inputs. When one fails, fast-check prints the smallest input that still fails and a seed to run it again.
+- the end-to-end tests in `e2e/` run the built bundles in Chromium, Firefox and WebKit with Playwright, each with every Leaflet version: the dev dependencies `leaflet` and `leaflet-2` (Leaflet 2 under another name), and the versions `scripts/e2e-leaflet.mjs` puts in `e2e/vendor`, like 1.6.0 or Leaflet's main branch. CI also runs them with the browsers of older Playwright versions, so a change that breaks an older browser shows up in the PR:
 
 ```bash
-npx playwright install chromium   # once
+npx playwright install chromium firefox webkit   # once
 npm run build
+node scripts/e2e-leaflet.mjs 1.6.0 2.0.0-alpha.1 main   # optional, more Leaflet versions
 npm run test:e2e
+npm run test:e2e -- --project=chromium-leaflet   # one browser and version
 ```
 
-Locally an installed browser works too: `PLAYWRIGHT_CHANNEL=msedge npm run test:e2e` (or `chrome`).
+A project is a browser and a Leaflet version, like `firefox-leaflet-2` or `webkit-1.6.0`. `LEAFLET_VERSIONS="leaflet 1.6.0"` picks the versions. Locally the tests use a quarter of the CPU cores, every worker starts its own browsers. `--workers=8` runs more at once, `--project=chromium-*` only one browser. Locally an installed browser works too: `PLAYWRIGHT_CHANNEL=msedge npm run test:e2e -- --project=chromium-leaflet` (or `chrome`).
 
-Before you open a PR, run what CI runs:
+In CI each e2e job runs in the Playwright image of its version, and the test runner has to be the same version to find the browsers. The job for the latest browsers uses `@playwright/test` from `package-lock.json`. The older runners are aliases in `e2e/runners/package.json` (`"playwright-1.46.1": "npm:@playwright/test@1.46.1"`), all in one lockfile. To add one, add the alias and the matrix entry in `ci.yml`, then run `npm install --package-lock-only --install-strategy=nested` in `e2e/runners` (each runner keeps its own Playwright inside its folder). Dependabot doesn't update them, and the setup job checks that each alias is still its version. Their security alerts (like GHSA-7mvr-c777-76hp, the macOS scripts that install Chrome and Edge) don't apply here, the images already have the browsers. `e2e/runners/osv-scanner.toml` tells Scorecard so.
+
+Before you open a PR, run what CI runs. `ci:lint` fails on ESLint warnings too, not only on errors:
 
 ```bash
 npm run ci:tsc && npm run ci:lint && npm test
